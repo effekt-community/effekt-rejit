@@ -64,13 +64,13 @@ effect seek(to: Int): Unit
 /// Buffer that allows writing and then executing
 interface JitBuffer {
   /// Write a single byte to a given offset
-  def writeByte(offset: Int, value: Byte): Unit / Exception[OutOfBounds]
+  def writeByte(offset: Int, value: Byte): Unit / throw[OutOfBounds]
   /// Write multiple bytes at the given position, returns next position after
-  def write(offset: Int){ body: => Unit / {emit[Byte], getPos, pad[Byte], seek} }: Int / Exception[OutOfBounds]
+  def write(offset: Int){ body: => Unit / {emit[Byte], getPos, pad[Byte], seek} }: Int / throw[OutOfBounds]
   /// Call the code at the given offset as a function Int => Int
-  def call(offset: Int, arg: Int): Int / Exception[OutOfBounds]
+  def call(offset: Int, arg: Int): Int / throw[OutOfBounds]
   /// Call the code at the given offset as a function Int => Int
-  def callPI[A](offset: Int, arg1: A, arg2: Int): Int / Exception[OutOfBounds]
+  def callPI[A](offset: Int, arg1: A, arg2: Int): Int / throw[OutOfBounds]
 }
 
 /// Run body with a new JitBuffer of the given size
@@ -87,7 +87,7 @@ def jitBuffer[R](size: Int){ body: {JitBuffer} => R }: R = {
       if (offset < size) {
         buf.internal::write(offset, value); ()
       } else {
-        do raise(OutOfBounds(), "Trying to write to JitBuffer out-of-bounds")
+        do throw(OutOfBounds())
       }
     }
     def write(offset){body} = {
@@ -107,7 +107,7 @@ def jitBuffer[R](size: Int){ body: {JitBuffer} => R }: R = {
         }
       } with emit[Byte] { b =>
         if (current >= size) {
-          do raise(OutOfBounds(), "Trying to write to JitBuffer out-of-bounds")
+          do throw(OutOfBounds())
         }
         buf.internal::write(current, b)
         current = current + 1
@@ -124,7 +124,7 @@ def jitBuffer[R](size: Int){ body: {JitBuffer} => R }: R = {
       if (offset < size) {
         buf.internal::callI_I(offset, arg)
       } else {
-        do raise(OutOfBounds(), "Trying to call JitBuffer out-of-bounds")
+        do throw(OutOfBounds())
       }
     }
     def callPI[A](offset, arg1, arg2) = {
@@ -135,7 +135,7 @@ def jitBuffer[R](size: Int){ body: {JitBuffer} => R }: R = {
       if (offset < size) {
         buf.internal::callI_PI(offset, arg1, arg2)
       } else {
-        do raise(OutOfBounds(), "Trying to call JitBuffer out-of-bounds")
+        do throw(OutOfBounds())
       }
     }
   }
