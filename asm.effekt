@@ -159,7 +159,7 @@ def aarch64{ body: => Unit / Asm }: Unit / {getPos, emit[Byte]} = {
           var shift = 0
           var sv = v
           var fst = true
-          val mul = pow(2, 16)
+          val mul = utils::pow(2, 16)
           while(shift < 4) {
             if (mod(sv, mul) != 0){
               if (fst) {

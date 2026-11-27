@@ -131,7 +131,7 @@ def jit_matcher[R](re: Reg){ body: { ByteArray => Bool } => R }: R = registerAll
   def enterNative(idx: Int, ba: ByteArray, pos: Int) = {
     val offset = idx * stateSize
     val ret = compiled.callPI(offset, ba, pos)
-    val nextPos = mod(ret, pow(2,posBits))
+    val nextPos = mod(ret, utils::pow(2,posBits))
     val st = bitwiseShr(ret, posBits)
     (st, nextPos - 1)
   }
