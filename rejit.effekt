@@ -187,16 +187,11 @@ def jit_matcher[R](re: Reg){ body: { ByteArray => Bool } => R }: R = registerAll
     } else -1
   }
   val startState = initialize(re)
-  def findState(st: Reg): Int = {
-    var res = -1
-    boundary{
-      states.foreachIndex{ (idx, el) =>
-        if(st == el) {
-          res = idx; do stop()
-        }
-      }
+  def findState(st: Reg): Int = catch {
+    states.foreachIndex{ (idx, el) =>
+      if(st == el) do throw(idx)
     }
-    res
+    -1
   }
   def ensureState(st: Reg): Int = findState(st) match {
     case -1 => initialize(st)
